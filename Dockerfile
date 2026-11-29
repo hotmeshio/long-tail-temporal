@@ -3,10 +3,13 @@ ARG NODE_IMAGE=node:22-bookworm-slim
 
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
-ARG LONG_TAIL_SPEC=@hotmeshio/long-tail@^0.38.0
+# Long Tail at the lockfile's version unless LONG_TAIL_SPEC names another.
+ARG LONG_TAIL_SPEC
 ARG TEMPORAL_VERSION=1.25.0
-RUN npm init -y >/dev/null \
- && npm install --omit=dev --no-audit --no-fund "${LONG_TAIL_SPEC}" \
+COPY package-lock.json /tmp/lock.json
+RUN locked="@hotmeshio/long-tail@$(node -p "require('/tmp/lock.json').packages['node_modules/@hotmeshio/long-tail'].version")" \
+ && rm /tmp/lock.json && npm init -y >/dev/null \
+ && npm install --omit=dev --no-audit --no-fund "${LONG_TAIL_SPEC:-$locked}" \
       "@temporalio/client@${TEMPORAL_VERSION}" "@temporalio/common@${TEMPORAL_VERSION}" "@temporalio/proto@${TEMPORAL_VERSION}"
 
 FROM deps AS builder
