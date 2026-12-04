@@ -70,6 +70,27 @@ describe('machine-line workflows (fake Long Tail)', () => {
     expect((await handle.result()).data).toMatchObject({ status: 'scrapped', note: 'no decision before the timeout' });
   });
 
+  it('watches a machine with a machine-watch row and wakes once with what held', async () => {
+    const spec = { take: { started: {} }, aggregate: { percent: { from: 'progress.percent', reduce: 'latest' } }, until: { on: 'finished' } };
+    const handle = await wf.start('watchMachine', [envelope({ ...TARGET, requestKey: 'w-1', spec })]);
+    const resolution = {
+      machineId: 'bond-01', matched: 'on:finished', aggregate: { percent: 100 }, $trigger: 'resolve',
+      $accumulated: [{ itemKey: 'seed', at: '2026-12-03T10:00:00.000Z' }, { itemKey: 'started:U1', at: '2026-12-03T10:01:00.000Z' }],
+    };
+    const row = await answer(handle.workflowId, 'machine-watch-w-1', resolution);
+    expect(row).toMatchObject({ role: 'line-bond', type: 'machine-watch', accumulate: {}, signalKey: 'machine-watch-w-1', metadata: { machineId: 'bond-01', watch: spec } });
+    expect(await handle.result()).toEqual({
+      data: { machineId: 'bond-01', trigger: 'resolve', matched: 'on:finished', aggregate: { percent: 100 }, items: ['seed', 'started:U1'] },
+    });
+  });
+
+  it('reads a cancelled watch as cancelled', async () => {
+    const handle = await wf.start('watchMachine', [envelope({ ...TARGET, requestKey: 'w-2', spec: { until: { on: 'finished' } } })]);
+    await wf.waitForOpen(handle.workflowId, 'machine-watch-w-2');
+    await wf.env.client.workflow.getHandle(handle.workflowId).signal(LT_OUTCOME_SIGNAL, outcome('machine-watch-w-2', 'cancelled'));
+    expect(await handle.result()).toEqual({ data: { machineId: 'bond-01', cancelled: true } });
+  });
+
   it('changes a machine over with a command row and reads the reply', async () => {
     const handle = await wf.start('changeover', [envelope({ ...TARGET, requestKey: 'co-1', recipe: { id: 'RCP-BOND-B', version: '2' } })]);
     const reply = { accepted: true, machineId: 'bond-01', op: 'changeover', status: 'accepted' };

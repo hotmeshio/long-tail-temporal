@@ -34,6 +34,23 @@ describe('machine line on Temporal (compose stack)', () => {
     expect(await workflowResult(workflowId)).toEqual({ data: reply });
   });
 
+  it('watches a machine: the watch row is an accumulator the gateway fills and resolves', async () => {
+    const requestKey = uniqueId('w');
+    const workflowId = uniqueId('watch');
+    const spec = { take: { started: {} }, until: { on: 'finished' } };
+    await invoke('watchMachine', workflowId, { ...LINE, machineId: 'bond-01', role: 'line-bond', requestKey, spec });
+    const row = await pendingEscalation(workflowId);
+    expect(row).toMatchObject({ role: 'line-bond', type: 'machine-watch' });
+    expect(row.metadata).toMatchObject({ ...LINE, machineId: 'bond-01', watch: spec });
+
+    await addItem(row.id, 'seed', { kind: 'seed' });
+    await addItem(row.id, 'started:U1', { kind: 'started' });
+    await resolve(row.id, { machineId: 'bond-01', matched: 'on:finished', aggregate: {} });
+    expect(await workflowResult(workflowId)).toEqual({
+      data: { machineId: 'bond-01', trigger: 'resolve', matched: 'on:finished', aggregate: {}, items: ['seed', 'started:U1'] },
+    });
+  });
+
   it('moves units through a machine and off the line', async () => {
     const routeKey = uniqueId('route');
     const workflowId = uniqueId('unit-route');
