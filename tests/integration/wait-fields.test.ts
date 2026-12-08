@@ -30,6 +30,7 @@ describe('provider wait fields on Temporal (end to end)', () => {
       envelope: { formDefaults: { notes: 'prefilled' }, confidence: { notes: 0.4 } },
       lookups: [{ domain: 'catalog', key: 'sizes' }],
       files: [{ path: 'orders/42/scan.pdf', as: 'scan' }],
+      formSchema: { properties: { notes: { type: 'string' } } },
       schemaVersion: 1,
       assignee: stack.adminUserId,
       durationMinutes: 30,
@@ -37,8 +38,9 @@ describe('provider wait fields on Temporal (end to end)', () => {
     const handle = await start('outcomeWait', ['fields', fields]);
     const row = await escalation((await stack.escalationFor(handle.workflowId)).id);
     const stored = typeof row.envelope === 'string' ? JSON.parse(row.envelope) : row.envelope;
-    expect(stored).toMatchObject({ formDefaults: { notes: 'prefilled' }, confidence: { notes: 0.4 }, lookups: fields.lookups, files: fields.files });
+    expect(stored).toMatchObject({ formDefaults: { notes: 'prefilled' }, confidence: { notes: 0.4 }, lookups: fields.lookups, files: fields.files, form_schema: fields.formSchema });
     expect(row.metadata).toMatchObject({ schema_version: 1 });
+    expect(row.metadata).not.toHaveProperty('form_schema');
     expect(row.assigned_to).toBe(stack.adminUserId);
     expect(Date.parse(row.assigned_until) - Date.now()).toBeGreaterThan(25 * 60_000);
 

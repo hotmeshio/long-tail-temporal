@@ -41,7 +41,8 @@ describe('machine line on Temporal (compose stack)', () => {
     await invoke('watchMachine', workflowId, { ...LINE, machineId: 'bond-01', role: 'line-bond', requestKey, spec });
     const row = await pendingEscalation(workflowId);
     expect(row).toMatchObject({ role: 'line-bond', type: 'machine-watch' });
-    expect(row.metadata).toMatchObject({ ...LINE, machineId: 'bond-01', watch: spec });
+    expect(row.metadata).toMatchObject({ ...LINE, machineId: 'bond-01' });
+    expect(row.metadata).not.toHaveProperty('watch');
 
     await addItem(row.id, 'seed', { kind: 'seed' });
     await addItem(row.id, 'started:U1', { kind: 'started' });

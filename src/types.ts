@@ -34,6 +34,8 @@ export interface LTConditionalConfig extends LTCollectionConfig {
   lookups?: LTLookupRef[];
   /** Stored files the form shows, stored as `envelope.files`. */
   files?: LTFileRef[];
+  /** A form for this row in place of the role's, stored as `envelope.form_schema`. Pass it here or in `envelope`, not both. */
+  formSchema?: Record<string, unknown>;
   /** The role form version the resolve UI renders, stored as `metadata.schema_version`. */
   schemaVersion?: number;
   /** Assigns the escalation when it opens; others can still claim it. */

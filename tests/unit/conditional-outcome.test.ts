@@ -56,6 +56,7 @@ describe('conditionalOutcome and withResolution (workflow)', () => {
       envelope: { formDefaults: { notes: 'prefilled' }, confidence: { notes: 0.4 } },
       lookups: [{ domain: 'catalog', key: 'sizes', version: 2, as: 'sizes' }],
       files: [{ path: 'orders/42/scan.pdf', as: 'scan', name: 'Scan', contentType: 'application/pdf', expiresIn: 600 }],
+      formSchema: { properties: { notes: { type: 'string' } } },
       schemaVersion: 3,
       assignee: 'user-7',
       durationMinutes: 15,
