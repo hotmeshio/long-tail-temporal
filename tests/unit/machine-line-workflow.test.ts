@@ -78,7 +78,8 @@ describe('machine-line workflows (fake Long Tail)', () => {
       $accumulated: [{ itemKey: 'seed', at: '2026-12-03T10:00:00.000Z' }, { itemKey: 'started:U1', at: '2026-12-03T10:01:00.000Z' }],
     };
     const row = await answer(handle.workflowId, 'machine-watch-w-1', resolution);
-    expect(row).toMatchObject({ role: 'line-bond', type: 'machine-watch', accumulate: {}, signalKey: 'machine-watch-w-1', metadata: { machineId: 'bond-01', watch: spec } });
+    expect(row).toMatchObject({ role: 'line-bond', type: 'machine-watch', accumulate: {}, signalKey: 'machine-watch-w-1', metadata: { machineId: 'bond-01' }, envelope: { watch: spec } });
+    expect(row.metadata).not.toHaveProperty('watch');
     expect(await handle.result()).toEqual({
       data: { machineId: 'bond-01', trigger: 'resolve', matched: 'on:finished', aggregate: { percent: 100 }, items: ['seed', 'started:U1'] },
     });
