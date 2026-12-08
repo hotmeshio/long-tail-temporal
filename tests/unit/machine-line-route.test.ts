@@ -32,7 +32,7 @@ describe('machine-line route', () => {
   it('parks a handoff row on the receiver with the facets the gateway reads', () => {
     const [, hop] = planHops(INPUT.steps);
     const row = hopRow(INPUT, hop, 1, 1);
-    expect(row).toMatchObject({ role: 'line-bonder', type: 'handoff', subtype: 'bond', description: 'U1, U2: print-01 → bond-01' });
+    expect(row).toMatchObject({ role: 'line-bonder', type: 'handoff', subtype: 'bond', description: 'U1, U2 move from print-01 to bond-01' });
     expect(row.metadata).toMatchObject({
       siteId: 'site-1', lineId: 'line-1', jobId: 'r1-bond-01', senderJobId: 'r1-print-01', fromMachine: 'print-01',
       toMachine: 'bond-01', recipeId: 'RCP-BOND-B', recipeVersion: '2', process: 'bond', attempt: 1, orderRef: 'order-42',
